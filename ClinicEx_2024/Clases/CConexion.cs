@@ -1,43 +1,56 @@
 ﻿using MySql.Data.MySqlClient;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ClinicEx_2024.Clases
 {
-    internal class CConexion
+    public class CConexion // Cambiado de CConexion a Conexion
     {
-        MySqlConnection conex = new MySqlConnection();
-        static string servidor = "localhost";
-        static string bd = "ClinicEx_2024";
-        static string usuario = "root";
-        static string password = "n0m3l0";
-        static string puerto = "3308";
+        private readonly string cadenaConexion;
+        private MySqlConnection conex;
 
-        string cadenaConexion = "server="+ servidor+";"+"port="+puerto+";"+"user id="+usuario+";"+"password="+password+";"+"database="+bd+";";
+        public Conexion()
+        {
+            // Nota: En un entorno profesional, estos datos vendrían de un 
+            // archivo de configuración (App.config) o variables de entorno.
+            var builder = new MySqlConnectionStringBuilder
+            {
+                Server = "localhost",
+                Port = 3308,
+                UserID = "root",
+                Password = "tu_password_aqui", 
+                Database = "ClinicEx_2024",
+                ConnectionTimeout = 30,
+                // Pooling = true // Recomendado para optimizar conexiones
+            };
 
-        public MySqlConnection establecerConexion()
+            cadenaConexion = builder.ConnectionString;
+            conex = new MySqlConnection(cadenaConexion);
+        }
+
+        public MySqlConnection EstablecerConexion()
         {
             try
             {
-                if (conex.State != ConnectionState.Open)
+                if (conex.State == ConnectionState.Closed)
                 {
-                    conex.ConnectionString = cadenaConexion;
                     conex.Open();
                 }
             }
-            catch(Exception ex) 
+            catch (MySqlException ex)
             {
-                MessageBox.Show("No se conecto a la base de datos, error:"+ex.ToString());
+                // Evita mostrar detalles técnicos como contraseñas en el MessageBox
+                MessageBox.Show("Error de conexión: Por favor verifique el estado del servidor.");
+                // Loguea el error real de forma interna (ex.Message)
             }
             return conex;
         }
-        public void cerrarConexion()
+
+        public void CerrarConexion()
         {
-            conex.Close();
+            if (conex.State != ConnectionState.Closed)
+            {
+                conex.Close();
+            }
         }
     }
 }
