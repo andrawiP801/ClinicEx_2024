@@ -893,18 +893,16 @@ namespace ClinicEx_2024
                 return;
             }
 
-            var excelApp = new Microsoft.Office.Interop.Excel.Application
-            {
-                Visible = false // Hace visible la aplicación Excel
-            };
+            dynamic excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application") ?? throw new InvalidOperationException("Microsoft Excel no está instalado en este equipo."));
+            excelApp.Visible = false;
 
-            Microsoft.Office.Interop.Excel.Workbook workbook = null;
-            Microsoft.Office.Interop.Excel.Worksheet sheet = null;
+            dynamic workbook = null;
+            dynamic sheet = null;
 
             try
             {
                 workbook = excelApp.Workbooks.Open(plantillaPath);
-                sheet = (Microsoft.Office.Interop.Excel.Worksheet)workbook.Sheets[1];
+                sheet = workbook.Sheets[1];
 
                 // Rellenar los datos en el documento
                 ReemplazarTextoEnHojaDeExcel(
@@ -976,10 +974,7 @@ namespace ClinicEx_2024
                 if (workbook != null && sheet != null)
                 {
                     // Guardar la hoja actual como PDF
-                    sheet.ExportAsFixedFormat(
-                        Microsoft.Office.Interop.Excel.XlFixedFormatType.xlTypePDF,
-                        pdfPath
-                    );
+                    sheet.ExportAsFixedFormat(0, pdfPath);
 
                     // Cerrar el libro y la aplicación de Excel adecuadamente
                     workbook.Close(false);
@@ -1016,18 +1011,18 @@ namespace ClinicEx_2024
         }
 
         private void ReemplazarTextoEnHojaDeExcel(
-            Microsoft.Office.Interop.Excel.Worksheet sheet,
+            dynamic sheet,
             string placeholder,
             string text
         )
         {
-            Microsoft.Office.Interop.Excel.Range range = sheet.UsedRange;
-            Microsoft.Office.Interop.Excel.Range foundRange = range.Find(
+            dynamic range = sheet.UsedRange;
+            dynamic foundRange = range.Find(
                 What: placeholder,
-                LookIn: Microsoft.Office.Interop.Excel.XlFindLookIn.xlValues,
-                LookAt: Microsoft.Office.Interop.Excel.XlLookAt.xlPart,
-                SearchOrder: Microsoft.Office.Interop.Excel.XlSearchOrder.xlByRows,
-                SearchDirection: Microsoft.Office.Interop.Excel.XlSearchDirection.xlNext,
+                LookIn: -4163,
+                LookAt: 2,
+                SearchOrder: 1,
+                SearchDirection: 1,
                 MatchCase: false,
                 MatchByte: false
             );

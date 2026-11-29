@@ -31,7 +31,6 @@
 
   <ItemGroup>
     <PackageReference Include="MySql.Data" Version="8.3.0" />
-    <PackageReference Include="Microsoft.Office.Interop.Excel" Version="16.0.18925.20022" />
   </ItemGroup>
 
   <ItemGroup>
