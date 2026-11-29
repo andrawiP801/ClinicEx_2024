@@ -668,7 +668,7 @@ namespace ClinicEx_2024
                     try
                     {
                         workbook = excelApp.Workbooks.Open(plantillaPath);
-                        sheet = workbook.Sheets[1];
+                        sheet = (Microsoft.Office.Interop.Excel.Worksheet)workbook.Sheets[1];
 
                          MainForm nform = new MainForm
                             {
