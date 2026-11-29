@@ -1,0 +1,73 @@
+name: Build installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión del instalador (ej. 1.0.0)"
+        default: "1.0.0"
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      MYSQL_VERSION: "8.0.40"   # cambia aquí para igualar la versión de la máquina vieja
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Versión
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".TrimStart("v") }
+          else { $v = "${{ github.event.inputs.version }}" }
+          if (-not $v) { $v = "1.0.0" }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Publicar aplicación (self-contained)
+        shell: pwsh
+        run: >
+          dotnet publish ClinicEx_2024/ClinicEx_2024.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=false -o publish
+
+      - name: Descargar MySQL y VC++ redistributable
+        shell: pwsh
+        run: |
+          $ProgressPreference = "SilentlyContinue"
+          New-Item -ItemType Directory -Force Installer/build | Out-Null
+          $zip = "Installer/build/mysql.zip"
+          Invoke-WebRequest "https://cdn.mysql.com/archives/mysql-8.0/mysql-$env:MYSQL_VERSION-winx64.zip" -OutFile $zip
+          Expand-Archive $zip -DestinationPath Installer/build/tmp
+          Move-Item "Installer/build/tmp/mysql-$env:MYSQL_VERSION-winx64" Installer/build/mysql
+          Remove-Item -Recurse -Force Installer/build/tmp, $zip
+          # Quitar lo que no hace falta para ejecutar el servidor
+          Remove-Item -Recurse -Force Installer/build/mysql/include, Installer/build/mysql/lib, Installer/build/mysql/docs -ErrorAction SilentlyContinue
+          Get-ChildItem Installer/build/mysql/bin -Include *.pdb, mysqld-debug.exe -Recurse | Remove-Item -Force
+          Invoke-WebRequest "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile Installer/build/vc_redist.x64.exe
+          Get-ChildItem Installer/build/mysql/bin | Select-Object -First 5
+
+      - name: Instalar Inno Setup si hace falta
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          if (-not (Test-Path $iscc)) { throw "No se encontró ISCC.exe" }
+
+      - name: Compilar instalador
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=${{ steps.ver.outputs.version }}" Installer/ClinicEx.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClinicEx_Setup_${{ steps.ver.outputs.version }}
+          path: Installer/Output/*.exe
+          retention-days: 30
+          compression-level: 0

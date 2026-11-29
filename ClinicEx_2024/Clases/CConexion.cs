@@ -1,33 +1,89 @@
 ﻿using MySql.Data.MySqlClient;
 using System.Data;
+using System.Text.Json;
 
 namespace ClinicEx_2024.Clases
 {
-    public class CConexion // Cambiado de CConexion a Conexion
+    /// <summary>
+    /// Administra la conexión a MySQL. Los datos de conexión se leen de un archivo
+    /// conexion.json (lo crea el instalador); ya no van escritos en el código.
+    /// Búsqueda del archivo: %ProgramData%\ClinicEx\conexion.json y, si no existe,
+    /// junto al ejecutable.
+    /// </summary>
+    public class CConexion
     {
+        private sealed class ConfigConexion
+        {
+            public string Server { get; set; } = "localhost";
+            public uint Port { get; set; } = 3308;
+            public string User { get; set; } = "";
+            public string Password { get; set; } = "";
+            public string Database { get; set; } = "ClinicEx_2024";
+        }
+
         private readonly string cadenaConexion;
         private MySqlConnection conex;
 
-        public Conexion()
+        public CConexion()
         {
-            // Nota: En un entorno profesional, estos datos vendrían de un 
-            // archivo de configuración (App.config) o variables de entorno.
+            var cfg = CargarConfiguracion();
+
             var builder = new MySqlConnectionStringBuilder
             {
-                Server = "localhost",
-                Port = 3308,
-                UserID = "root",
-                Password = "tu_password_aqui", 
-                Database = "ClinicEx_2024",
+                Server = cfg.Server,
+                Port = cfg.Port,
+                UserID = cfg.User,
+                Password = cfg.Password,
+                Database = cfg.Database,
                 ConnectionTimeout = 30,
-                // Pooling = true // Recomendado para optimizar conexiones
             };
 
             cadenaConexion = builder.ConnectionString;
             conex = new MySqlConnection(cadenaConexion);
         }
 
-        public MySqlConnection EstablecerConexion()
+        private static ConfigConexion CargarConfiguracion()
+        {
+            string[] rutas =
+            {
+                Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "ClinicEx",
+                    "conexion.json"
+                ),
+                Path.Combine(AppContext.BaseDirectory, "conexion.json"),
+            };
+
+            foreach (var ruta in rutas)
+            {
+                if (!File.Exists(ruta))
+                    continue;
+                try
+                {
+                    var cfg = JsonSerializer.Deserialize<ConfigConexion>(
+                        File.ReadAllText(ruta),
+                        new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                    );
+                    if (cfg != null)
+                        return cfg;
+                }
+                catch (Exception)
+                {
+                    MessageBox.Show(
+                        "El archivo de configuración de conexión no es válido:\n" + ruta
+                    );
+                }
+            }
+
+            MessageBox.Show(
+                "No se encontró el archivo conexion.json. Reinstale el programa o cree el archivo en:\n"
+                    + rutas[0]
+            );
+            return new ConfigConexion();
+        }
+
+        // Los nombres en minúscula se conservan porque así los llaman los formularios.
+        public MySqlConnection establecerConexion()
         {
             try
             {
@@ -36,16 +92,15 @@ namespace ClinicEx_2024.Clases
                     conex.Open();
                 }
             }
-            catch (MySqlException ex)
+            catch (MySqlException)
             {
-                // Evita mostrar detalles técnicos como contraseñas en el MessageBox
+                // No se muestran detalles técnicos (usuario, contraseña) al usuario.
                 MessageBox.Show("Error de conexión: Por favor verifique el estado del servidor.");
-                // Loguea el error real de forma interna (ex.Message)
             }
             return conex;
         }
 
-        public void CerrarConexion()
+        public void cerrarConexion()
         {
             if (conex.State != ConnectionState.Closed)
             {
