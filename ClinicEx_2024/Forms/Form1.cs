@@ -1,4 +1,4 @@
-using System.Diagnostics;
+ï»¿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using ClinicEx_2024.Clases;
 using ClinicEx_2024.Properties;
@@ -72,7 +72,7 @@ namespace ClinicEx_2024
             Size = new Size(1300, 700);
             AutoScroll = true;
             SetAutoScrollMargin(0, 10);
-            Text = "Consulta Médica";
+            Text = "Consulta MÃ©dica";
 
             AddControls();
         }
@@ -91,24 +91,24 @@ namespace ClinicEx_2024
 
         private void SubscribeToEvents()
         {
-            // Suscripción a eventos del formulario
+            // SuscripciÃ³n a eventos del formulario
             this.Load += MainForm_Load;
             this.Resize += MainForm_Resize;
             this.Layout += new LayoutEventHandler(Form1_Layout);
 
-            // Suscripción a eventos de los botones
+            // SuscripciÃ³n a eventos de los botones
             agregarButton.Click += Agregar_Click;
             imprimirButton.Click += Imprimir_Click;
         }
 
         private void AddControls()
         {
-            // Creación y configuración de Labels
+            // CreaciÃ³n y configuraciÃ³n de Labels
             labelNombre = CreateLabel("Consultorio San Francisco", new Point(5, 5), true);
             labelNombre.Anchor = AnchorStyles.Top;
             labelGral = CreateLabel("\"Medicina General\"", new Point(5, 30), true);
             labelDireccion = CreateLabel(
-                "Av. Hidalgo 67 Tequexquináhuac, Texcoco",
+                "Av. Hidalgo 67 TequexquinÃ¡huac, Texcoco",
                 new Point(5, 55),
                 true
             );
@@ -119,7 +119,7 @@ namespace ClinicEx_2024
             Label labelSexo = CreateLabel("Sexo", new Point(1010, 105), true);
             Label labelFechaConsulta = CreateLabel("Fecha de consulta", new Point(10, 105), true);
             Label labelSignosVitales = CreateLabel("Signos vitales", new Point(10, 180), true);
-            Label labelPresionArterial = CreateLabel("Presión arterial", new Point(20, 210), true);
+            Label labelPresionArterial = CreateLabel("PresiÃ³n arterial", new Point(20, 210), true);
             Label labelTemperatura = CreateLabel("Temperatura", new Point(180, 210), true);
             Label labelFrecuenciaCardiaca = CreateLabel(
                 "Frecuencia Cardiaca",
@@ -140,13 +140,13 @@ namespace ClinicEx_2024
                 new Point(20, 310),
                 true
             );
-            Label labelSaturacion = CreateLabel("Saturación de oxígeno", new Point(280, 310), true);
+            Label labelSaturacion = CreateLabel("SaturaciÃ³n de oxÃ­geno", new Point(280, 310), true);
             Label labelGlucemia = CreateLabel("Glucemia", new Point(495, 310), true);
             Label labelAlergias = CreateLabel("Alergias", new Point(640, 310), true);
             Label labelEstadoN = CreateLabel("Estado Nutricional", new Point(1050, 310), true);
             Label lineSV = CreateSeparator(new Point(0, 190), this.Width);
             Label photoLabel = CreateLabel("Estudios", new Point(1100, 210), true);
-            Label labelNotaMedica = CreateLabel("Nota médica", new Point(10, 400), true);
+            Label labelNotaMedica = CreateLabel("Nota mÃ©dica", new Point(10, 400), true);
             Label lineNM = CreateSeparator(new Point(0, 410), this.Width);
             Label labelPadecimientoActual = CreateLabel(
                 "Padecimiento actual",
@@ -159,22 +159,22 @@ namespace ClinicEx_2024
                 true
             );
             Label labelHallazgos = CreateLabel(
-                "Hallazgos en exploración física",
+                "Hallazgos en exploraciÃ³n fÃ­sica",
                 new Point(10, 710),
                 true
             );
             Label labelPruebasDiag = CreateLabel(
-                "Pruebas diagnósticas realizadas",
+                "Pruebas diagnÃ³sticas realizadas",
                 new Point(10, 850),
                 true
             );
-            Label labelDiagnostico = CreateLabel("Diagnóstico", new Point(10, 990), true);
+            Label labelDiagnostico = CreateLabel("DiagnÃ³stico", new Point(10, 990), true);
             Label labelTratamiento = CreateLabel("Tratamiento", new Point(10, 1130), true);
-            Label labelPronostico = CreateLabel("Pronóstico", new Point(10, 1270), true);
-            Label labelMedico = CreateLabel("Médico", new Point(10, 1430), true);
+            Label labelPronostico = CreateLabel("PronÃ³stico", new Point(10, 1270), true);
+            Label labelMedico = CreateLabel("MÃ©dico", new Point(10, 1430), true);
             Label lineMed = CreateSeparator(new Point(0, 1440), this.Width);
-            Label labelDatoNom = CreateLabel("Nombre del Médico", new Point(25, 1460), true);
-            Label labelDatoCed = CreateLabel("Cédula Profesional", new Point(600, 1460), true);
+            Label labelDatoNom = CreateLabel("Nombre del MÃ©dico", new Point(25, 1460), true);
+            Label labelDatoCed = CreateLabel("CÃ©dula Profesional", new Point(600, 1460), true);
             Label labelNombreMedico = CreateLabel(
                 "FABIOLA ALEJANDRA MARQUEZ CADENA",
                 new Point(25, 1485),
@@ -182,7 +182,7 @@ namespace ClinicEx_2024
             );
             Label labelCedulaPro = CreateLabel("4443217", new Point(600, 1485), true);
 
-            // Creación de TextBoxes
+            // CreaciÃ³n de TextBoxes
             textBoxNombreP = CreateTextBox(new Point(450, 135), new Size(100, 50), false, Nombre);
             textBoxApellidoP = CreateTextBox(
                 new Point(590, 135),
@@ -243,7 +243,7 @@ namespace ClinicEx_2024
             textBoxPeso.TextChanged += (sender, e) => CalcularIMC();
             textBoxTalla.TextChanged += (sender, e) => CalcularIMC();
 
-            // Creación de otros controles
+            // CreaciÃ³n de otros controles
             agregarButton = CreateButton("Agregar", new Point(1000, 1470), new Size(100, 50));
             imprimirButton = CreateButton("Imprimir", new Point(1150, 1470), new Size(100, 50));
             dateTimePickerConsulta = CreateDateTimePicker(
@@ -484,7 +484,7 @@ namespace ClinicEx_2024
 
         private void Form1_Layout(object sender, LayoutEventArgs e)
         {
-            // Asegúrate de que la posición Y no se cambie durante el evento Layout.
+            // AsegÃºrate de que la posiciÃ³n Y no se cambie durante el evento Layout.
             var yNombre = labelNombre.Location.Y;
             var yGral = labelGral.Location.Y;
             var yDireccion = labelDireccion.Location.Y;
@@ -608,14 +608,14 @@ namespace ClinicEx_2024
                 "Frecuencia Respiratoria",
                 "Peso",
                 "Talla",
-                "Saturación",
+                "SaturaciÃ³n",
                 "Estado Nutricional",
                 "Alergias",
                 "Padecimiento Actual",
                 "Antecedentes de Importancia",
                 "Hallazgos",
-                "Pruebas Diagnósticas",
-                "Diagnóstico",
+                "Pruebas DiagnÃ³sticas",
+                "DiagnÃ³stico",
                 "Tratamiento"
             };
 
@@ -672,9 +672,9 @@ namespace ClinicEx_2024
                     string.IsNullOrWhiteSpace(textBoxSaturacion.Text)
                         ? camposFaltantes
                         : camposInvalidos
-                ).Add("Saturación de Oxígeno");
+                ).Add("SaturaciÃ³n de OxÃ­geno");
 
-            // Validación del IMC
+            // ValidaciÃ³n del IMC
             decimal imc;
             if (
                 !decimal.TryParse(datoIMC.Text, out imc) 
@@ -700,11 +700,11 @@ namespace ClinicEx_2024
             if (string.IsNullOrWhiteSpace(textBoxAntecedentesImportancia.Text))
                 camposFaltantes.Add("Antecedentes de Importancia");
             if (string.IsNullOrWhiteSpace(textBoxHallazgos.Text))
-                camposFaltantes.Add("Hallazgos de Exploración Física");
+                camposFaltantes.Add("Hallazgos de ExploraciÃ³n FÃ­sica");
             if (string.IsNullOrWhiteSpace(textBoxPruebasDiag.Text))
-                camposFaltantes.Add("Pruebas Diagnósticas Realizadas");
+                camposFaltantes.Add("Pruebas DiagnÃ³sticas Realizadas");
             if (string.IsNullOrWhiteSpace(textBoxDiagnostico.Text))
-                camposFaltantes.Add("Diagnóstico");
+                camposFaltantes.Add("DiagnÃ³stico");
             if (string.IsNullOrWhiteSpace(textBoxTratamiento.Text))
                 camposFaltantes.Add("Tratamiento");
             
@@ -712,7 +712,7 @@ namespace ClinicEx_2024
                 mensajesError.Add("Campos faltantes: " + string.Join(", ", camposFaltantes));
             if (camposInvalidos.Any())
                 mensajesError.Add(
-                    "Campos con datos no válidos (deben ser numéricos): "
+                    "Campos con datos no vÃ¡lidos (deben ser numÃ©ricos): "
                         + string.Join(", ", camposInvalidos)
                 );
 
@@ -732,7 +732,7 @@ namespace ClinicEx_2024
                 frecuenciaRespiratoria = int.Parse(textBoxFrecuenciaRespiratoria.Text);
                 peso = decimal.Parse(textBoxPeso.Text);
                 talla = decimal.Parse(textBoxTalla.Text);
-                imc = decimal.Parse(datoIMC.Text); // Asegúrate de que esto es un decimal
+                imc = decimal.Parse(datoIMC.Text); // AsegÃºrate de que esto es un decimal
                 decimal circunferenciaCintura = string.IsNullOrEmpty(textBoxCintura.Text)
                     ? 0
                     : decimal.Parse(textBoxCintura.Text);
@@ -875,7 +875,7 @@ namespace ClinicEx_2024
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ocurrió un error al imprimir la consulta: " + ex.Message);
+                MessageBox.Show("OcurriÃ³ un error al imprimir la consulta: " + ex.Message);
             }
         }
 
@@ -886,152 +886,94 @@ namespace ClinicEx_2024
                 @"Resources\PruebaFormato.xlsx"
             );
 
-            // Verifica si el archivo de la plantilla existe
             if (!File.Exists(plantillaPath))
             {
                 MessageBox.Show("No se ha encontrado el archivo de la plantilla.");
                 return;
             }
 
-            dynamic excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application") ?? throw new InvalidOperationException("Microsoft Excel no está instalado en este equipo."));
-            excelApp.Visible = false;
-
+            dynamic excelApp = null;
             dynamic workbook = null;
             dynamic sheet = null;
 
             try
             {
+                excelApp = ExcelCom.CrearApp();
+                excelApp.Visible = false;
                 workbook = excelApp.Workbooks.Open(plantillaPath);
                 sheet = workbook.Sheets[1];
 
-                // Rellenar los datos en el documento
-                ReemplazarTextoEnHojaDeExcel(
-                    sheet,
-                    "{consulta}",
-                    "EXPEDIENTE: " + PacienteID.ToString()
-                );
-                ReemplazarTextoEnHojaDeExcel(
-                    sheet,
-                    "{Nombre}",
-                    textBoxNombreP.Text.ToUpper() + " " + textBoxApellidoP.Text.ToUpper() + " " + textBoxApellidoM.Text.ToUpper()
-                );
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Edad}", textBoxEdad.Text);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Sexo}", comboBoxSexo.Text);
-                string formattedDate = this.FechaNac.ToString("dd/MM/yyyy");
-                string formattedDate2 = dateTimePickerConsulta.Value.ToString("dd/MM/yyyy");
-
-                ReemplazarTextoEnHojaDeExcel(sheet, "{fechaNacimiento}", formattedDate);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{PA}", textBoxPresionArterial.Text + " mmHg");
-                ReemplazarTextoEnHojaDeExcel(sheet, "{TEMP}", textBoxTemperatura.Text + " °C");
-                ReemplazarTextoEnHojaDeExcel(
-                    sheet,
-                    "{FC}",
-                    textBoxFrecuenciaCardiaca.Text + " ppm"
-                );
-                ReemplazarTextoEnHojaDeExcel(
-                    sheet,
-                    "{FR}",
-                    textBoxFrecuenciaRespiratoria.Text + " rpm"
-                );
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Peso}", textBoxPeso.Text + " kg");
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Talla}", textBoxTalla.Text + " cm");
-                ReemplazarTextoEnHojaDeExcel(sheet, "{IMC}", datoIMC.Text);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Cintura}", textBoxCintura.Text + " cm");
-                ReemplazarTextoEnHojaDeExcel(sheet, "{SAT}", textBoxSaturacion.Text + "   O2");
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Glucosa}", textBoxGlucemia.Text + " mg/dl");
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Al}", "Alergias: " + textBoxAlergias.Text);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Fecha}", formattedDate2);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{eNutricional}", textBoxEstadoN.Text);
-                ReemplazarTextoEnHojaDeExcel(
-                    sheet,
-                    "{PadecimientoActual}",
-                    textBoxPadecimientoActual.Text
-                );
-                ReemplazarTextoEnHojaDeExcel(
-                    sheet,
-                    "{AntecedentesImportancia}",
-                    textBoxAntecedentesImportancia.Text
-                );
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Hallazgos}", textBoxHallazgos.Text);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{PruebasDiag}", textBoxPruebasDiag.Text);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Diagnostico}", textBoxDiagnostico.Text);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Tratamiento}", textBoxTratamiento.Text);
-                ReemplazarTextoEnHojaDeExcel(sheet, "{Pronostico}", textBoxPronostico.Text);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Ocurrió un error al guardar el documento: " + ex.Message);
-            }
-            string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-            string pdfFileName = "ConsultaImpresa.pdf";
-            string pdfPath = Path.Combine(documentsPath, pdfFileName);
-
-            
-
-            try
-            {
-                // Asegúrate de que el libro de trabajo y la hoja estén inicializados correctamente
-                if (workbook != null && sheet != null)
+                var campos = new Dictionary<string, string>
                 {
-                    // Guardar la hoja actual como PDF
-                    sheet.ExportAsFixedFormat(0, pdfPath);
-
-                    // Cerrar el libro y la aplicación de Excel adecuadamente
-                    workbook.Close(false);
-                    excelApp.Quit();
-
-                    // Liberar los recursos de COM de Excel
-                    Marshal.ReleaseComObject(sheet);
-                    Marshal.ReleaseComObject(workbook);
-                    Marshal.ReleaseComObject(excelApp);
-
-                    // Abrir el archivo PDF con la aplicación predeterminada
-                    ProcessStartInfo startInfo = new ProcessStartInfo
+                    { "{consulta}", "EXPEDIENTE: " + PacienteID },
                     {
-                        FileName = pdfPath,
-                        UseShellExecute = true
-                    };
-                    Process.Start(startInfo);
+                        "{Nombre}",
+                        $"{textBoxNombreP.Text.ToUpper()} {textBoxApellidoP.Text.ToUpper()} {textBoxApellidoM.Text.ToUpper()}"
+                    },
+                    { "{Edad}", textBoxEdad.Text },
+                    { "{Sexo}", comboBoxSexo.Text },
+                    { "{fechaNacimiento}", FechaNac.ToString("dd/MM/yyyy") },
+                    { "{PA}", textBoxPresionArterial.Text + " mmHg" },
+                    { "{TEMP}", textBoxTemperatura.Text + " Â°C" },
+                    { "{FC}", textBoxFrecuenciaCardiaca.Text + " ppm" },
+                    { "{FR}", textBoxFrecuenciaRespiratoria.Text + " rpm" },
+                    { "{Peso}", textBoxPeso.Text + " kg" },
+                    { "{Talla}", textBoxTalla.Text + " cm" },
+                    { "{IMC}", datoIMC.Text },
+                    { "{Cintura}", textBoxCintura.Text + " cm" },
+                    { "{SAT}", textBoxSaturacion.Text + " O2" },
+                    { "{Glucosa}", textBoxGlucemia.Text + " mg/dl" },
+                    { "{Al}", "Alergias: " + textBoxAlergias.Text },
+                    {
+                        "{Fecha}",
+                        DateTime.Today.ToOADate().ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    },
+                    { "{eNutricional}", textBoxEstadoN.Text },
+                };
+                foreach (var entry in campos)
+                {
+                    ExcelCom.ReemplazarSimple(sheet, entry.Key, entry.Value);
                 }
+
+                ExcelCom.ReemplazarTextoLargo(sheet, "{PadecimientoActual}", textBoxPadecimientoActual.Text);
+                ExcelCom.ReemplazarTextoLargo(sheet, "{AntecedentesImportancia}", textBoxAntecedentesImportancia.Text);
+                ExcelCom.ReemplazarTextoLargo(sheet, "{Hallazgos}", textBoxHallazgos.Text);
+                ExcelCom.ReemplazarTextoLargo(sheet, "{PruebasDiag}", textBoxPruebasDiag.Text);
+                ExcelCom.ReemplazarTextoLargo(sheet, "{Diagnostico}", textBoxDiagnostico.Text);
+                ExcelCom.ReemplazarTextoLargo(sheet, "{Tratamiento}", textBoxTratamiento.Text);
+                ExcelCom.ReemplazarTextoLargo(sheet, "{Pronostico}", textBoxPronostico.Text);
+
+                string pdfPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    "ConsultaImpresa.pdf"
+                );
+                sheet.ExportAsFixedFormat(ExcelCom.xlTypePDF, pdfPath);
+
+                workbook.Close(false);
+                workbook = null;
+                excelApp.Quit();
+
+                Process.Start(new ProcessStartInfo { FileName = pdfPath, UseShellExecute = true });
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Ocurrió un error al guardar documento: " + ex.Message);
+                MessageBox.Show("OcurriÃ³ un error al guardar el documento: " + ex.Message);
             }
             finally
             {
-                // Asegúrate de liberar los recursos COM de Excel
-                if (sheet != null)
-                    Marshal.ReleaseComObject(sheet);
-                if (workbook != null)
-                    Marshal.ReleaseComObject(workbook);
-                if (excelApp != null)
-                    Marshal.ReleaseComObject(excelApp);
+                try
+                {
+                    if (workbook != null)
+                        workbook.Close(false);
+                    if (excelApp != null)
+                        excelApp.Quit();
+                }
+                catch (Exception) { }
+                ExcelCom.Liberar(sheet, workbook, excelApp);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
             }
         }
 
-        private void ReemplazarTextoEnHojaDeExcel(
-            dynamic sheet,
-            string placeholder,
-            string text
-        )
-        {
-            dynamic range = sheet.UsedRange;
-            dynamic foundRange = range.Find(
-                What: placeholder,
-                LookIn: -4163,
-                LookAt: 2,
-                SearchOrder: 1,
-                SearchDirection: 1,
-                MatchCase: false,
-                MatchByte: false
-            );
-
-            while (foundRange != null)
-            {
-                foundRange.Value2 = text;
-                foundRange = range.FindNext(foundRange);
-            }
-        }
     }
 }

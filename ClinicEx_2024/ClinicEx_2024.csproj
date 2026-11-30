@@ -27,6 +27,9 @@
     <Content Include="Resources\PruebaFormato.xlsx">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <Content Include="Resources\ReporteDiario.xlsx" Condition="Exists('Resources\ReporteDiario.xlsx')">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

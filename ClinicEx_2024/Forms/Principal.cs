@@ -10,7 +10,9 @@ namespace ClinicEx_2024
     {
         private Button buscar,
             miBoton,
-            botonRefresh;
+            botonRefresh,
+            actualizar,
+            finalizadia;
         private Label miLabel,
             labelGral,
             labelDireccion,
@@ -133,8 +135,11 @@ namespace ClinicEx_2024
             comboBoxSexo = CrearComboBox(new Point(700, 360), new[] { "Masculino", "Femenino" });
 
             miBoton = CrearButton("Registrar", new Point(400, 410), miBotonClick);
+            actualizar = CrearButton("Cambios", new Point(400, 410), actualizar_Click);
             buscar = CrearButton("Buscar", new Point(700, 410), buscarClick);
-            botonRefresh = CrearButton("Limpiar", new Point(1050, 610), refreshClick);
+            botonRefresh = CrearButton("Limpiar", new Point(1040, 580), refreshClick);
+            finalizadia = CrearButton("Finalizar Día", new Point(1040, 580), finalizadiaClick);
+            finalizadia.Size = new Size(120, 40);
             botonRefresh.Hide();
             botonRefresh.Enabled = false;
 
@@ -237,74 +242,36 @@ namespace ClinicEx_2024
 
         private void miBotonClick(object sender, EventArgs e)
         {
-            if (
-                string.IsNullOrWhiteSpace(textBoxNombre.Text) ||
-                string.IsNullOrWhiteSpace(textBoxApellidoPaterno.Text) ||
-                comboBoxSexo.SelectedItem == null ||
-                string.IsNullOrWhiteSpace(comboBoxSexo.SelectedItem.ToString())
-            )
+            if (string.IsNullOrWhiteSpace(textBoxNombre.Text) || string.IsNullOrWhiteSpace(textBoxApellidoPaterno.Text) || comboBoxSexo.SelectedItem == null || string.IsNullOrWhiteSpace(comboBoxSexo.SelectedItem.ToString()))
             {
-                MessageBox.Show(
-                    "Por favor, llene todos los campos requeridos.",
-                    "Campos Incompletos",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                MessageBox.Show("Por favor, llene todos los campos requeridos.", "Campos Incompletos", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
-
             DateTime fechaNacimiento = dateTimePickerFechaNacimiento.Value.Date;
             DateTime currentDate = DateTime.Today;
             if (fechaNacimiento >= currentDate)
             {
-                MessageBox.Show(
-                    "La fecha de nacimiento no puede ser hoy o en el futuro.",
-                    "Fecha de Nacimiento Inválida",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                MessageBox.Show("La fecha de nacimiento no puede ser hoy o en el futuro.", "Fecha de Nacimiento Inválida", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
-
-            int age = CalculateAge(fechaNacimiento);
-            if (age > 120)
+            if (CalculateAge(fechaNacimiento) > 120)
             {
-                MessageBox.Show(
-                    "La fecha de nacimiento no es válida.",
-                    "Fecha de Nacimiento Inválida",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning
-                );
+                MessageBox.Show("La fecha de nacimiento no es válida.", "Fecha de Nacimiento Inválida", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                 return;
             }
-
-            Clases.CPacientes objP = new Clases.CPacientes();
+            CPacientes objP = new CPacientes();
             string nombre = textBoxNombre.Text;
             string apellidoP = textBoxApellidoPaterno.Text;
             string apellidoM = textBoxApellidoMaterno.Text;
             string sexo = comboBoxSexo.SelectedItem.ToString();
-
-            int pacienteID = objP.GuardarPaciente(
-                nombre,
-                apellidoP,
-                apellidoM,
-                fechaNacimiento,
-                sexo
-            );
-            
+            int pacienteID = objP.GuardarPaciente(nombre, apellidoP, apellidoM, fechaNacimiento, sexo);
             if (pacienteID == -1)
             {
-                MessageBox.Show(
-                        "El paciente ya está registrado en la base de datos.",
-                        "Registro Duplicado",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                MessageBox.Show("El paciente ya está registrado en la base de datos.", "Registro Duplicado", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
             }
             else if (pacienteID > 0)
             {
-                MessageBox.Show("Paciente agregado con éxito.", "Operación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);                
-
+                MessageBox.Show("Paciente agregado con éxito.", "Operación Exitosa", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
                 nombre = textBoxNombre.Text;
                 string apellidoPaterno = textBoxApellidoPaterno.Text;
                 string apellidoMaterno = textBoxApellidoMaterno.Text;
@@ -312,19 +279,15 @@ namespace ClinicEx_2024
                 sexo = comboBoxSexo.SelectedItem.ToString();
                 int edad = CalculateAge(fechaNacimiento);
                 pacienteID = objP.BuscarPaciente(nombre, apellidoPaterno, fechaNacimiento);
-
-                MainForm nform = new MainForm
-                {
-                    PacienteID = pacienteID,
-                    Nombre = nombre,
-                    ApellidoPaterno = apellidoPaterno,
-                    ApellidoMaterno = apellidoMaterno,
-                    Sexo = sexo,
-                    Edad = edad,
-                    FechaNac = fechaNacimiento,
-                };
-
-                nform.Show();
+                MainForm mainForm = new MainForm();
+                mainForm.PacienteID = pacienteID;
+                mainForm.Nombre = nombre;
+                mainForm.ApellidoPaterno = apellidoPaterno;
+                mainForm.ApellidoMaterno = apellidoMaterno;
+                mainForm.Sexo = sexo;
+                mainForm.Edad = edad;
+                mainForm.FechaNac = fechaNacimiento;
+                mainForm.Show();
                 textBoxNombre.Text = "";
                 textBoxApellidoPaterno.Text = "";
                 textBoxApellidoMaterno.Text = "";
@@ -341,18 +304,22 @@ namespace ClinicEx_2024
                 {
                     dataGridViewConsultas.Rows.Clear();
                 }
-
                 dataGridViewConsultas.Columns.Clear();
                 miBoton.Enabled = true;
+                finalizadia.Show();
+                finalizadia.Enabled = true;
                 botonRefresh.Enabled = false;
                 botonRefresh.Hide();
                 textBoxNombre.Focus();
-                this.Hide();
-                nform.FormClosed += (s, args) => this.Show();
+                Hide();
+                mainForm.FormClosed += (object? s, FormClosedEventArgs args) =>
+                {
+                    Show();
+                };
             }
             else
             {
-                MessageBox.Show("No se pudo agregar el paciente.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("No se pudo agregar el paciente.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Hand);
             }
         }
         private void dateTimePickerFechaNacimiento_ValueChanged(object sender, EventArgs e)
@@ -388,6 +355,8 @@ namespace ClinicEx_2024
         }
 
         private CConexion conexion = new CConexion();
+        private int pacienteeID;
+        private bool reporteEnProceso;
 
         private MySqlCommand PrepararComando(string query, params (string, object)[] parametros)
         {
@@ -405,10 +374,7 @@ namespace ClinicEx_2024
         {
             if (buscar.Text == "Buscar")
             {
-                if (
-                    string.IsNullOrWhiteSpace(textBoxNombre.Text)
-                    || string.IsNullOrWhiteSpace(textBoxApellidoPaterno.Text)
-                )
+                if (string.IsNullOrWhiteSpace(textBoxNombre.Text) || string.IsNullOrWhiteSpace(textBoxApellidoPaterno.Text))
                 {
                     string camposFaltantes = "";
                     if (string.IsNullOrWhiteSpace(textBoxNombre.Text))
@@ -419,45 +385,40 @@ namespace ClinicEx_2024
                     {
                         camposFaltantes += "Apellido Paterno, ";
                     }
-
                     camposFaltantes = camposFaltantes.TrimEnd(',', ' ');
-
-                    MessageBox.Show(
-                        $"Por favor, llene los siguientes campos: {camposFaltantes}.",
-                        "Campos Incompletos",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning
-                    );
+                    MessageBox.Show("Por favor, llene los siguientes campos: " + camposFaltantes + ".", "Campos Incompletos", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
                     return;
                 }
-
-                Clases.CPacientes objP = new Clases.CPacientes();
-
+                CPacientes objP = new CPacientes();
                 string nombre = textBoxNombre.Text;
                 string apellidoP = textBoxApellidoPaterno.Text;
                 DateTime fechaNacimiento = dateTimePickerFechaNacimiento.Value;
-
                 int pacienteID = objP.BuscarPaciente(nombre, apellidoP, fechaNacimiento);
                 if (pacienteID != 0)
                 {
                     botonRefresh.Enabled = true;
                     botonRefresh.Show();
+                    finalizadia.Hide();
+                    finalizadia.Enabled = false;
                     var paciente = objP.ObtenerDatosPaciente(pacienteID);
                     MessageBox.Show("Paciente encontrado");
                     buscar.Size = new Size(150, 40);
                     buscar.Text = "Nueva Consulta";
                     buscar.Location = new Point(650, 415);
-                    miBoton.Enabled = false;
+                    miBoton.Hide();
                     textBoxApellidoMaterno.Text = paciente.ApellidoM;
                     comboBoxSexo.SelectedItem = paciente.Sexo;
+                    textBoxNombre.Enabled = false;
+                    textBoxApellidoPaterno.Enabled = false;
+                    textBoxApellidoMaterno.Enabled = false;
+                    dateTimePickerFechaNacimiento.Enabled = false;
+                    comboBoxSexo.Enabled = false;
                     DataTable consultas = objP.GetConsultasPorPaciente(pacienteID);
                     dataGridViewConsultas.DataSource = consultas;
                     dataGridViewConsultas.Columns["Nombre"].HeaderText = "Nombre del Paciente";
-                    dataGridViewConsultas.Columns["FechaConsulta"].HeaderText =
-                        "Fecha de la Consulta";
+                    dataGridViewConsultas.Columns["FechaConsulta"].HeaderText = "Fecha de la Consulta";
                     if (!dataGridViewConsultas.Columns.Contains("Imprimir"))
                     {
-                        // Agrega la columna 'Imprimir' solo si no existe
                         DataGridViewLinkColumn imprimirColumn = new DataGridViewLinkColumn();
                         imprimirColumn.Name = "Imprimir";
                         imprimirColumn.HeaderText = "Imprimir";
@@ -465,50 +426,25 @@ namespace ClinicEx_2024
                         imprimirColumn.UseColumnTextForLinkValue = true;
                         dataGridViewConsultas.Columns.Add(imprimirColumn);
                     }
-
-                    dataGridViewConsultas.CellContentClick -=
-                        dataGridViewConsultas_CellContentClick;
-                    dataGridViewConsultas.CellContentClick +=
-                        dataGridViewConsultas_CellContentClick;
-                    // Establecer estilos solo si son necesarios actualizar dinámicamente...
-
-
-                    // Define el color #28ffd5 para usarlo en el diseño
+                    dataGridViewConsultas.CellContentClick -= dataGridViewConsultas_CellContentClick;
+                    dataGridViewConsultas.CellContentClick += dataGridViewConsultas_CellContentClick;
                     Color customColor = ColorTranslator.FromHtml("#28ffd5");
-                    Color alternateColor = Color.FromArgb(
-                        customColor.A,
-                        Math.Min(Byte.MaxValue, customColor.R / 2 + 127),
-                        Math.Min(Byte.MaxValue, customColor.G / 2 + 127),
-                        Math.Min(Byte.MaxValue, customColor.B / 2 + 127)
-                    );
-
-                    // Estilo de los encabezados de las columnas
-                    dataGridViewConsultas.ColumnHeadersDefaultCellStyle.Font = new Font(
-                        "Tahoma",
-                        7.75F,
-                        FontStyle.Bold
-                    );
-                    dataGridViewConsultas.ColumnHeadersDefaultCellStyle.BackColor = customColor; // Color personalizado
+                    Color alternateColor = Color.FromArgb(customColor.A, Math.Min(255, customColor.R / 2 + 127), Math.Min(255, customColor.G / 2 + 127), Math.Min(255, customColor.B / 2 + 127));
+                    dataGridViewConsultas.ColumnHeadersDefaultCellStyle.Font = new Font("Tahoma", 7.75f, FontStyle.Bold);
+                    dataGridViewConsultas.ColumnHeadersDefaultCellStyle.BackColor = customColor;
                     dataGridViewConsultas.ColumnHeadersDefaultCellStyle.ForeColor = Color.Black;
                     dataGridViewConsultas.EnableHeadersVisualStyles = false;
                     dataGridViewConsultas.ColumnHeadersHeight = 28;
-
-                    // Estilo de las celdas por defecto
-                    dataGridViewConsultas.DefaultCellStyle.Font = new Font("Tahoma", 7.75F);
+                    dataGridViewConsultas.DefaultCellStyle.Font = new Font("Tahoma", 7.75f);
                     dataGridViewConsultas.DefaultCellStyle.BackColor = Color.White;
                     dataGridViewConsultas.DefaultCellStyle.ForeColor = Color.Black;
                     dataGridViewConsultas.DefaultCellStyle.SelectionBackColor = Color.Navy;
                     dataGridViewConsultas.DefaultCellStyle.SelectionForeColor = Color.White;
-
-                    // Estilo de las filas alternas
-                    dataGridViewConsultas.AlternatingRowsDefaultCellStyle.BackColor =
-                        alternateColor; // Color más suave basado en el personalizado
-                    dataGridViewConsultas.AutoSizeColumnsMode =
-                        DataGridViewAutoSizeColumnsMode.Fill;
+                    dataGridViewConsultas.AlternatingRowsDefaultCellStyle.BackColor = alternateColor;
+                    dataGridViewConsultas.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
                     dataGridViewConsultas.RowHeadersVisible = false;
                     dataGridViewConsultas.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-                    dataGridViewConsultas.CellBorderStyle =
-                        DataGridViewCellBorderStyle.SingleHorizontal;
+                    dataGridViewConsultas.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
                     dataGridViewConsultas.GridColor = Color.LightGray;
                 }
                 else
@@ -519,34 +455,34 @@ namespace ClinicEx_2024
             }
             else if (buscar.Text == "Nueva Consulta")
             {
-                CPacientes objP = new CPacientes();
-
-                string nombre = textBoxNombre.Text;
+                CPacientes cPacientes = new CPacientes();
+                string nombre2 = textBoxNombre.Text;
                 string apellidoPaterno = textBoxApellidoPaterno.Text;
                 string apellidoMaterno = textBoxApellidoMaterno.Text;
-                DateTime fechaNacimiento = dateTimePickerFechaNacimiento.Value;
+                DateTime fechaNacimiento2 = dateTimePickerFechaNacimiento.Value;
                 string sexo = comboBoxSexo.SelectedItem.ToString();
-                int edad = CalculateAge(fechaNacimiento);
-                int pacienteID = objP.BuscarPaciente(nombre, apellidoPaterno, fechaNacimiento);
-
-                MainForm nform = new MainForm
-                {
-                    PacienteID = pacienteID,
-                    Nombre = nombre,
-                    ApellidoPaterno = apellidoPaterno,
-                    ApellidoMaterno = apellidoMaterno,
-                    Sexo = sexo,
-                    Edad = edad,
-                    FechaNac = fechaNacimiento,
-                };
-
-                nform.Show();
+                int edad = CalculateAge(fechaNacimiento2);
+                int pacienteID2 = cPacientes.BuscarPaciente(nombre2, apellidoPaterno, fechaNacimiento2);
+                MainForm mainForm = new MainForm();
+                mainForm.PacienteID = pacienteID2;
+                mainForm.Nombre = nombre2;
+                mainForm.ApellidoPaterno = apellidoPaterno;
+                mainForm.ApellidoMaterno = apellidoMaterno;
+                mainForm.Sexo = sexo;
+                mainForm.Edad = edad;
+                mainForm.FechaNac = fechaNacimiento2;
+                mainForm.Show();
                 textBoxNombre.Text = "";
                 textBoxApellidoPaterno.Text = "";
                 textBoxApellidoMaterno.Text = "";
                 dateTimePickerFechaNacimiento.Value = DateTime.Now;
                 comboBoxSexo.SelectedIndex = -1;
                 buscar.Text = "Buscar";
+                textBoxNombre.Enabled = true;
+                textBoxApellidoPaterno.Enabled = true;
+                textBoxApellidoMaterno.Enabled = true;
+                dateTimePickerFechaNacimiento.Enabled = true;
+                comboBoxSexo.Enabled = true;
                 buscar.Location = new Point(700, 410);
                 buscar.Width = 100;
                 if (dataGridViewConsultas.DataSource != null)
@@ -557,14 +493,19 @@ namespace ClinicEx_2024
                 {
                     dataGridViewConsultas.Rows.Clear();
                 }
-
                 dataGridViewConsultas.Columns.Clear();
                 miBoton.Enabled = true;
+                miBoton.Show();
+                finalizadia.Show();
+                finalizadia.Enabled = true;
                 botonRefresh.Enabled = false;
                 botonRefresh.Hide();
                 textBoxNombre.Focus();
-                this.Hide();
-                nform.FormClosed += (s, args) => this.Show();
+                Hide();
+                mainForm.FormClosed += (object? s, FormClosedEventArgs args) =>
+                {
+                    Show();
+                };
             }
         }
 
@@ -594,245 +535,156 @@ namespace ClinicEx_2024
         private void dataGridViewConsultas_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             if (
-                dataGridViewConsultas.Columns["Imprimir"] != null
-                && e.ColumnIndex == dataGridViewConsultas.Columns["Imprimir"].Index
-                && e.RowIndex >= 0
+                dataGridViewConsultas.Columns["Imprimir"] == null
+                || e.ColumnIndex != dataGridViewConsultas.Columns["Imprimir"].Index
+                || e.RowIndex < 0
             )
             {
-                CPacientes objP = new CPacientes();
+                return;
+            }
 
-                string nombre = textBoxNombre.Text;
-                string apellidoPaterno = textBoxApellidoPaterno.Text;
-                string apellidoMaterno = textBoxApellidoMaterno.Text;
-                DateTime fechaNacimiento = dateTimePickerFechaNacimiento.Value;
-                string sexo = comboBoxSexo.SelectedItem.ToString();
-                int edad = CalculateAge(fechaNacimiento);
+            CPacientes cPacientes = new CPacientes();
+            string nombre = textBoxNombre.Text;
+            string apellidoPaterno = textBoxApellidoPaterno.Text;
+            string apellidoMaterno = textBoxApellidoMaterno.Text;
+            DateTime fechaNacimiento = dateTimePickerFechaNacimiento.Value;
+            string sexo = comboBoxSexo.SelectedItem.ToString();
+            int edad = CalculateAge(fechaNacimiento);
+            int pacienteID = cPacientes.BuscarPaciente(nombre, apellidoPaterno, fechaNacimiento);
+            DateTime fechaConsulta = Convert.ToDateTime(
+                dataGridViewConsultas.Rows[e.RowIndex].Cells["FechaConsulta"].Value
+            );
 
-                int pacienteID = objP.BuscarPaciente(nombre, apellidoPaterno, fechaNacimiento);
-                DateTime fechaConsulta = Convert.ToDateTime(
-                    dataGridViewConsultas.Rows[e.RowIndex].Cells["FechaConsulta"].Value
+            string query =
+                "SELECT * FROM Consultas WHERE ID_Paciente = @ID_Paciente AND FechaConsulta = @FechaConsulta LIMIT 1";
+            MySqlCommand cmd = PrepararComando(query);
+            cmd.Parameters.AddWithValue("@ID_Paciente", pacienteID);
+            cmd.Parameters.AddWithValue("@FechaConsulta", fechaConsulta);
+
+            conexion.establecerConexion();
+            using (MySqlDataReader reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    idConsulta = int.Parse(reader["ID_Consulta"].ToString());
+                    textBoxPresionArterial = reader["PresionArterial"].ToString();
+                    textBoxTemperatura = reader["Temperatura"].ToString();
+                    textBoxFrecuenciaCardiaca = reader["FrecuenciaCardiaca"].ToString();
+                    textBoxFrecuenciaRespiratoria = reader["FrecuenciaRespiratoria"].ToString();
+                    textBoxPeso = reader["Peso"].ToString();
+                    textBoxTalla = reader["Talla"].ToString();
+                    datoIMC = reader["IMC"].ToString();
+                    textBoxCintura = reader["CircunferenciaCintura"].ToString();
+                    textBoxSaturacion = reader["SaturacionOxigeno"].ToString();
+                    textBoxGlucemia = reader["Glucemia"].ToString();
+                    textBoxAlergias = reader["Alergias"].ToString();
+                    textBoxEstadoN = reader["EstadoNutricional"].ToString();
+                    textBoxPadecimientoActual = reader["PadecimientoActual"].ToString();
+                    textBoxAntecedentesImportancia = reader["AntecedentesImportancia"].ToString();
+                    textBoxHallazgos = reader["HallazgosExploracionFisica"].ToString();
+                    textBoxPruebasDiag = reader["PruebasDiagnosticasRealizadas"].ToString();
+                    textBoxDiagnostico = reader["Diagnostico"].ToString();
+                    textBoxTratamiento = reader["Tratamiento"].ToString();
+                    textBoxPronostico = reader["Pronostico"].ToString();
+                }
+            }
+
+            try
+            {
+                string plantillaPath = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    @"Resources\PruebaFormato.xlsx"
                 );
 
-                string query =
-                    "SELECT * FROM Consultas WHERE ID_Paciente = @ID_Paciente AND FechaConsulta = @FechaConsulta LIMIT 1";
-
-                var cmd = PrepararComando(query);
-                cmd.Parameters.AddWithValue("@ID_Paciente", pacienteID);
-                cmd.Parameters.AddWithValue("@FechaConsulta", fechaConsulta);
-
-                conexion.establecerConexion();
-                using (var reader = cmd.ExecuteReader())
+                if (!File.Exists(plantillaPath))
                 {
-                    if (reader.Read())
-                    {
-                        idConsulta = int.Parse(reader["ID_Consulta"].ToString());
-                        textBoxPresionArterial = reader["PresionArterial"].ToString();
-                        textBoxTemperatura = reader["Temperatura"].ToString();
-                        textBoxFrecuenciaCardiaca = reader["FrecuenciaCardiaca"].ToString();
-                        textBoxFrecuenciaRespiratoria = reader["FrecuenciaRespiratoria"].ToString();
-                        textBoxPeso = reader["Peso"].ToString();
-                        textBoxTalla = reader["Talla"].ToString();
-                        datoIMC = reader["IMC"].ToString();
-                        textBoxCintura = reader["CircunferenciaCintura"].ToString();
-                        textBoxSaturacion = reader["SaturacionOxigeno"].ToString();
-                        textBoxGlucemia = reader["Glucemia"].ToString();
-                        textBoxAlergias = reader["Alergias"].ToString();
-                        textBoxEstadoN = reader["EstadoNutricional"].ToString();
-                        textBoxPadecimientoActual = reader["PadecimientoActual"].ToString();
-                        textBoxAntecedentesImportancia = reader[
-                            "AntecedentesImportancia"
-                        ].ToString();
-                        textBoxHallazgos = reader["HallazgosExploracionFisica"].ToString();
-                        textBoxPruebasDiag = reader["PruebasDiagnosticasRealizadas"].ToString();
-                        textBoxDiagnostico = reader["Diagnostico"].ToString();
-                        textBoxTratamiento = reader["Tratamiento"].ToString();
-                        textBoxPronostico = reader["Pronostico"].ToString();
-                    }
+                    MessageBox.Show("No se ha encontrado el archivo de la plantilla.");
+                    return;
                 }
 
-                    try
+                dynamic excelApp = ExcelCom.CrearApp();
+                dynamic workbook = null;
+                dynamic sheet = null;
+
+                try
                 {
-                    // Asegúrate de que el archivo de la plantilla exista.
-                    string plantillaPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"Resources\PruebaFormato.xlsx");
-                    if (!File.Exists(plantillaPath))
-                    {
-                        MessageBox.Show("No se ha encontrado el archivo de la plantilla.");
-                        return;
-                    }
+                    workbook = excelApp.Workbooks.Open(plantillaPath);
+                    sheet = workbook.Sheets[1];
 
-                    // Crear una instancia de Excel.
-                    dynamic excelApp = Activator.CreateInstance(Type.GetTypeFromProgID("Excel.Application") ?? throw new InvalidOperationException("Microsoft Excel no está instalado en este equipo."));
-                    dynamic workbook = null;
-                    dynamic sheet = null;
+                    string formattedDate = fechaNacimiento.ToString("dd/MM/yyyy");
+                    string formattedDate2 = fechaConsulta.ToString("dd/MM/yyyy");
 
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{consulta}", "EXPEDIENTE: " + pacienteID);
+                    ReemplazarTextoEnHojaDeExcel(
+                        sheet,
+                        "{Nombre}",
+                        nombre.ToUpper() + " " + apellidoPaterno.ToUpper() + " " + apellidoMaterno.ToUpper()
+                    );
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Edad}", edad.ToString());
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Sexo}", sexo);
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{fechaNacimiento}", formattedDate);
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Fecha}", formattedDate2);
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{PA}", textBoxPresionArterial + " mmHg");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{TEMP}", textBoxTemperatura + " °C");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{FC}", textBoxFrecuenciaCardiaca + " ppm");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{FR}", textBoxFrecuenciaRespiratoria + " rpm");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Peso}", textBoxPeso + " kg");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Talla}", textBoxTalla + " cm");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{IMC}", datoIMC);
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Cintura}", textBoxCintura + " cm");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{SAT}", textBoxSaturacion + " O2");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Glucosa}", textBoxGlucemia + " mg/dl");
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{Al}", "Alergias: " + textBoxAlergias);
+                    ReemplazarTextoEnHojaDeExcel(sheet, "{eNutricional}", textBoxEstadoN);
+
+                    ExcelCom.ReemplazarTextoLargo(sheet, "{PadecimientoActual}", textBoxPadecimientoActual);
+                    ExcelCom.ReemplazarTextoLargo(sheet, "{AntecedentesImportancia}", textBoxAntecedentesImportancia);
+                    ExcelCom.ReemplazarTextoLargo(sheet, "{Hallazgos}", textBoxHallazgos);
+                    ExcelCom.ReemplazarTextoLargo(sheet, "{PruebasDiag}", textBoxPruebasDiag);
+                    ExcelCom.ReemplazarTextoLargo(sheet, "{Diagnostico}", textBoxDiagnostico);
+                    ExcelCom.ReemplazarTextoLargo(sheet, "{Tratamiento}", textBoxTratamiento);
+                    ExcelCom.ReemplazarTextoLargo(sheet, "{Pronostico}", textBoxPronostico);
+
+                    string folderPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                    string pdfPath = Path.Combine(folderPath, "ConsultaImpresa.pdf");
+                    sheet.ExportAsFixedFormat(ExcelCom.xlTypePDF, pdfPath);
+
+                    Process.Start(new ProcessStartInfo { FileName = pdfPath, UseShellExecute = true });
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Ocurrió un error al imprimir el documento: " + ex.Message);
                     try
                     {
-                        workbook = excelApp.Workbooks.Open(plantillaPath);
-                        sheet = workbook.Sheets[1];
-
-                         MainForm nform = new MainForm
-                            {
-                                PacienteID = pacienteID,
-                                Nombre = nombre,
-                                ApellidoPaterno = apellidoPaterno,
-                                ApellidoMaterno = apellidoMaterno,
-                                Sexo = sexo,
-                                Edad = edad,
-                                FechaConsulta = fechaConsulta,
-                                FechaNac = fechaNacimiento,
-                            };
-
-                            // Rellenar los datos en el documento
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{consulta}",
-                                "EXPEDIENTE: " + pacienteID.ToString()
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{Nombre}",
-                                textBoxNombre.Text.ToUpper()
-                                    + " "
-                                    + textBoxApellidoPaterno.Text.ToUpper()
-                                    + " "
-                                    + textBoxApellidoMaterno.Text.ToUpper()
-                            );
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{Edad}", edad.ToString());
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{Sexo}", comboBoxSexo.Text);
-                            string formattedDate = fechaNacimiento.ToString("dd/MM/yyyy");
-                            string formattedDate2 = fechaConsulta.ToString("dd/MM/yyyy");
-
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{fechaNacimiento}", formattedDate);
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{PA}",
-                                textBoxPresionArterial + " mmHg"
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{TEMP}",
-                                textBoxTemperatura + " °C"
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{FC}",
-                                textBoxFrecuenciaCardiaca + " ppm"
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{FR}",
-                                textBoxFrecuenciaRespiratoria + " rpm"
-                            );
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{Peso}", textBoxPeso + " kg");
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{Talla}", textBoxTalla + " cm");
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{IMC}", datoIMC);
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{Cintura}",
-                                textBoxCintura + " cm"
-                            );
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{SAT}", textBoxSaturacion + " O2");
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{Glucosa}",
-                                textBoxGlucemia + " mg/dl"
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{Al}",
-                                "Alergias: " + textBoxAlergias
-                            );
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{Fecha}", formattedDate2);
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{eNutricional}", textBoxEstadoN);
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{PadecimientoActual}",
-                                textBoxPadecimientoActual
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{AntecedentesImportancia}",
-                                textBoxAntecedentesImportancia
-                            );
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{Hallazgos}", textBoxHallazgos);
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{PruebasDiag}",
-                                textBoxPruebasDiag
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{Diagnostico}",
-                                textBoxDiagnostico
-                            );
-                            ReemplazarTextoEnHojaDeExcel(
-                                sheet,
-                                "{Tratamiento}",
-                                textBoxTratamiento
-                            );
-                            ReemplazarTextoEnHojaDeExcel(sheet, "{Pronostico}", textBoxPronostico);
-
-                        // Obtiene la ruta del directorio del ejecutable.
-                        string documentsPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                        string pdfFileName = "ConsultaImpresa.pdf";
-                        string pdfPath = Path.Combine(documentsPath, pdfFileName);
-
-                        // Guardar la hoja como PDF.
-                        sheet.ExportAsFixedFormat(0, pdfPath);
-
-                        // Abre el archivo PDF con la aplicación predeterminada.
-                        ProcessStartInfo startInfo = new ProcessStartInfo
-                        {
-                            FileName = pdfPath,
-                            UseShellExecute = true
-                        };
-                        Process.Start(startInfo);
-                    }
-                    catch (Exception ex)
-                    {
-                        
-                        MessageBox.Show(
-                            "Ocurrió un error al imprimir el documento: " + ex.Message +
-                            "\nStack Trace: " + ex.StackTrace
+                        string carpetaLog = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                            "ClinicEx"
                         );
-
-                        // Escribe el error en un archivo de log para un análisis posterior.
-                        string logPath = Path.Combine(
-                            AppDomain.CurrentDomain.BaseDirectory,
-                            "errorLog.txt"
+                        Directory.CreateDirectory(carpetaLog);
+                        File.AppendAllText(
+                            Path.Combine(carpetaLog, "errorLog.txt"),
+                            $"{DateTime.Now}\n{ex.Message}\n{ex.StackTrace}\n\n"
                         );
-                        File.AppendAllText(logPath, $"{DateTime.Now}\n{ex.Message}\n{ex.StackTrace}\n\n");
                     }
-                    finally
-                    {
-                        // Asegúrate de liberar los recursos de COM.
-                        if (sheet != null)
-                        {
-                            Marshal.ReleaseComObject(sheet);
-                            sheet = null; // No es estrictamente necesario pero es buena práctica.
-                        }
-                        if (workbook != null)
-                        {
-                            workbook.Close(false); // Añade false para no guardar los cambios
-                            Marshal.ReleaseComObject(workbook);
-                            workbook = null; // No es estrictamente necesario pero es buena práctica.
-                        }
-                        if (excelApp != null)
-                        {
-                            excelApp.Quit();
-                            Marshal.ReleaseComObject(excelApp);
-                            excelApp = null; // No es estrictamente necesario pero es buena práctica.
-                        }
-
-                        GC.Collect(); // Forzar recolección de basura
-                        GC.WaitForPendingFinalizers(); // Espera a que la recolección de basura finalice
-                    }
-
+                    catch (Exception) { }
                 }
                 finally
                 {
-                    conexion.cerrarConexion();
+                    try
+                    {
+                        if (workbook != null)
+                            workbook.Close(false);
+                        excelApp.Quit();
+                    }
+                    catch (Exception) { }
+                    ExcelCom.Liberar(sheet, workbook, excelApp);
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
                 }
+            }
+            finally
+            {
+                conexion.cerrarConexion();
             }
         }
 
@@ -878,9 +730,15 @@ namespace ClinicEx_2024
 
         private void refreshClick(object? sender, EventArgs e)
         {
+            textBoxNombre.Enabled = true;
+            textBoxApellidoPaterno.Enabled = true;
+            textBoxApellidoMaterno.Enabled = true;
+            dateTimePickerFechaNacimiento.Enabled = true;
+            comboBoxSexo.Enabled = true;
             textBoxNombre.Text = "";
             textBoxApellidoPaterno.Text = "";
             textBoxApellidoMaterno.Text = "";
+            miBoton.Show();
             dateTimePickerFechaNacimiento.Value = DateTime.Now;
             comboBoxSexo.SelectedIndex = -1;
             buscar.Text = "Buscar";
@@ -894,12 +752,280 @@ namespace ClinicEx_2024
             {
                 dataGridViewConsultas.Rows.Clear();
             }
-
             dataGridViewConsultas.Columns.Clear();
             miBoton.Enabled = true;
+            finalizadia.Show();
+            finalizadia.Enabled = true;
             botonRefresh.Enabled = false;
             botonRefresh.Hide();
             textBoxNombre.Focus();
+        }
+
+        private void actualizar_Click(object sender, EventArgs e)
+        {
+            string nombre = textBoxNombre.Text;
+            string apellidoP = textBoxApellidoPaterno.Text;
+            DateTime fechaNacimiento = dateTimePickerFechaNacimiento.Value;
+            if (actualizar.Text == "Cambios")
+            {
+                CPacientes objP = new CPacientes();
+                pacienteeID = objP.BuscarPaciente(nombre, apellidoP, fechaNacimiento);
+                textBoxNombre.Enabled = true;
+                textBoxApellidoPaterno.Enabled = true;
+                textBoxApellidoMaterno.Enabled = true;
+                dateTimePickerFechaNacimiento.Enabled = true;
+                comboBoxSexo.Enabled = true;
+                actualizar.Text = "Guardar";
+            }
+            else if (actualizar.Text == "Guardar" && pacienteeID != 0)
+            {
+                string apellidoM = textBoxApellidoMaterno.Text;
+                string sexo = comboBoxSexo.SelectedItem?.ToString() ?? "";
+                string query = "UPDATE Pacientes SET Nombre = @Nombre, ApellidoP = @ApellidoP, ApellidoM = @ApellidoM, FechaN = @FechaNacimiento, Sexo = @Sexo WHERE ID_Paciente = @ID_Paciente";
+                MySqlCommand cmd = PrepararComando(query, ("@ID_Paciente", pacienteeID), ("@Nombre", nombre), ("@ApellidoP", apellidoP), ("@ApellidoM", apellidoM), ("@FechaNacimiento", fechaNacimiento), ("@Sexo", sexo));
+                try
+                {
+                    conexion.establecerConexion();
+                    int num = cmd.ExecuteNonQuery();
+                    conexion.cerrarConexion();
+                    if (num > 0)
+                    {
+                        MessageBox.Show("Paciente actualizado correctamente.");
+                    }
+                    else
+                    {
+                        MessageBox.Show("No se encontró el paciente con el ID proporcionado.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Error al actualizar los datos del paciente: " + ex.Message);
+                }
+                finally
+                {
+                    conexion.cerrarConexion();
+                }
+                actualizar.Text = "Cambios";
+                textBoxNombre.Enabled = false;
+                textBoxApellidoPaterno.Enabled = false;
+                textBoxApellidoMaterno.Enabled = false;
+                dateTimePickerFechaNacimiento.Enabled = false;
+                comboBoxSexo.Enabled = false;
+            }
+            else
+            {
+                MessageBox.Show("No se encontró el paciente con el ID proporcionado.");
+            }
+        }
+
+        private void finalizadiaClick(object? sender, EventArgs e)
+        {
+            if (reporteEnProceso)
+            {
+                MessageBox.Show("El reporte ya se está generando. Por favor, espera.");
+                return;
+            }
+            reporteEnProceso = true;
+            try
+            {
+                DateTime fechaHoy = DateTime.Today;
+                string queryConsultas = "SELECT * FROM Consultas WHERE FechaConsulta = @FechaHoy";
+                MySqlCommand mySqlCommand = PrepararComando(queryConsultas);
+                mySqlCommand.Parameters.AddWithValue("@FechaHoy", fechaHoy);
+                conexion.establecerConexion();
+                List<(int, int, string, decimal, int, int, decimal, decimal, decimal, decimal, decimal, decimal, string)> consultas = new List<(int, int, string, decimal, int, int, decimal, decimal, decimal, decimal, decimal, decimal, string)>();
+                using (MySqlDataReader reader = mySqlCommand.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        consultas.Add((reader.GetInt32("ID_Consulta"), reader.GetInt32("ID_Paciente"), reader.GetString("PresionArterial"), reader.GetDecimal("Temperatura"), reader.GetInt32("FrecuenciaCardiaca"), reader.GetInt32("FrecuenciaRespiratoria"), reader.GetDecimal("Peso"), reader.GetDecimal("Talla"), reader.GetDecimal("IMC"), reader.GetDecimal("CircunferenciaCintura"), reader.GetDecimal("SaturacionOxigeno"), reader.GetDecimal("Glucemia"), reader.GetString("Diagnostico")));
+                    }
+                }
+                if (consultas.Count == 0)
+                {
+                    MessageBox.Show("No hay consultas registradas para hoy.");
+                    conexion.cerrarConexion();
+                    reporteEnProceso = false;
+                    return;
+                }
+                Dictionary<int, (string, string, string, int, string)> pacientesDict = new Dictionary<int, (string, string, string, int, string)>();
+                foreach (var consulta in consultas)
+                {
+                    if (pacientesDict.ContainsKey(consulta.Item2))
+                    {
+                        continue;
+                    }
+                    string queryPaciente = "SELECT Nombre, ApellidoP, ApellidoM, FechaN, Sexo FROM Pacientes WHERE ID_Paciente = @IDPaciente";
+                    MySqlCommand mySqlCommand2 = PrepararComando(queryPaciente);
+                    mySqlCommand2.Parameters.AddWithValue("@IDPaciente", consulta.Item2);
+                    using MySqlDataReader reader2 = mySqlCommand2.ExecuteReader();
+                    if (reader2.Read())
+                    {
+                        int edad = CalculateAgerd(reader2.GetDateTime("FechaN"));
+                        pacientesDict[consulta.Item2] = (reader2.GetString("Nombre"), reader2.GetString("ApellidoP"), reader2.GetString("ApellidoM"), edad, reader2.GetString("Sexo"));
+                    }
+                }
+                conexion.cerrarConexion();
+                string fileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), $"ReporteDiario_{DateTime.Now:yyyy-MM-dd}.xlsx");
+                if (File.Exists(fileName))
+                {
+                    if (MessageBox.Show("El reporte ya ha sido generado. ¿Desea sobrescribirlo?", "Archivo existente", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.No)
+                    {
+                        MessageBox.Show("El proceso ha sido cancelado.");
+                        reporteEnProceso = false;
+                        return;
+                    }
+                    try
+                    {
+                        using FileStream fs = new FileStream(fileName, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                        fs.Close();
+                    }
+                    catch (IOException)
+                    {
+                        MessageBox.Show("El archivo ya está abierto en otra aplicación. Por favor, ciérrelo antes de continuar.", "Archivo en uso", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
+                        reporteEnProceso = false;
+                        return;
+                    }
+                }
+                string pathArchivo = GenerarReporteDiario(consultas, pacientesDict);
+                if (!string.IsNullOrEmpty(pathArchivo) && File.Exists(pathArchivo))
+                {
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = pathArchivo,
+                        UseShellExecute = true
+                    });
+                }
+                else
+                {
+                    MessageBox.Show("El proceso ha sido cancelado.");
+                }
+            }
+            catch (Exception ex2)
+            {
+                MessageBox.Show("Error al generar el reporte: " + ex2.Message);
+            }
+            finally
+            {
+                reporteEnProceso = false;
+            }
+        }
+
+        public static string GenerarReporteDiario(
+            List<(int idConsulta, int idPaciente, string presion, decimal temp, int fc, int fr, decimal peso, decimal talla, decimal imc, decimal cintura, decimal sat, decimal glucemia, string diag)> consultas,
+            Dictionary<int, (string nombre, string apellidoP, string apellidoM, int edad, string sexo)> pacientesDict
+        )
+        {
+            dynamic excelApp = null;
+            dynamic workbook = null;
+            dynamic sheet = null;
+            try
+            {
+                string plantillaPath = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "Resources",
+                    "ReporteDiario.xlsx"
+                );
+                if (!File.Exists(plantillaPath))
+                {
+                    MessageBox.Show("No se ha encontrado la plantilla de Excel.");
+                    return "";
+                }
+
+                excelApp = ExcelCom.CrearApp();
+                workbook = excelApp.Workbooks.Open(plantillaPath);
+                sheet = workbook.Sheets[1];
+
+                string formattedDate = DateTime.Now.ToString("dd/MM/yyyy");
+                ReemplazarTextoEnHojaDeExcelrd(sheet, "{Fecha}", formattedDate);
+
+                int filaInicio = 6;
+                int numeracion = 1;
+                foreach (var consulta in consultas)
+                {
+                    pacientesDict.TryGetValue(consulta.idPaciente, out var paciente);
+                    sheet.Cells[filaInicio, 1].Value = numeracion++;
+                    sheet.Cells[filaInicio, 2].Value = $"{paciente.nombre} {paciente.apellidoP} {paciente.apellidoM}";
+                    sheet.Cells[filaInicio, 5].Value = paciente.edad.ToString();
+                    sheet.Cells[filaInicio, 6].Value = paciente.sexo;
+                    sheet.Cells[filaInicio, 7].Value = consulta.presion + " mmHg";
+                    sheet.Cells[filaInicio, 8].Value = consulta.temp + " °C";
+                    sheet.Cells[filaInicio, 9].Value = consulta.fc + " ppm";
+                    sheet.Cells[filaInicio, 10].Value = consulta.fr + " rpm";
+                    sheet.Cells[filaInicio, 11].Value = consulta.glucemia + " mg/dl";
+                    sheet.Cells[filaInicio, 12].Value = consulta.peso + " kg";
+                    sheet.Cells[filaInicio, 13].Value = consulta.talla + " cm";
+                    sheet.Cells[filaInicio, 14].Value = consulta.imc;
+                    sheet.Cells[filaInicio, 15].Value = consulta.sat + " O2";
+                    sheet.Cells[filaInicio, 16].Value = consulta.cintura + " cm";
+                    sheet.Cells[filaInicio, 18].Value = consulta.diag;
+                    ExcelCom.MarcarBordes(sheet.Range[sheet.Cells[filaInicio, 1], sheet.Cells[filaInicio, 23]]);
+                    filaInicio++;
+                }
+
+                string fileName = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    $"ReporteDiario_{DateTime.Now:yyyy-MM-dd}.xlsx"
+                );
+                try
+                {
+                    workbook.SaveAs(fileName);
+                }
+                catch (COMException)
+                {
+                    MessageBox.Show(
+                        "No se reemplazó el archivo. El proceso ha sido cancelado.",
+                        "Operación cancelada",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Asterisk
+                    );
+                    return "";
+                }
+                return fileName;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error al generar el reporte: " + ex.Message);
+                return "";
+            }
+            finally
+            {
+                try
+                {
+                    if (workbook != null)
+                        workbook.Close(false);
+                    if (excelApp != null)
+                        excelApp.Quit();
+                }
+                catch (Exception) { }
+                ExcelCom.Liberar(sheet, workbook, excelApp);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+        }
+
+        public static int CalculateAgerd(DateTime birthDate)
+        {
+            int age = DateTime.Today.Year - birthDate.Year;
+            if (birthDate.Date > DateTime.Today.AddYears(-age))
+            {
+                age--;
+            }
+            return age;
+        }
+
+        private static void ReemplazarTextoEnHojaDeExcelrd(dynamic sheet, string buscar, string reemplazar)
+        {
+            sheet.Cells.Replace(
+                buscar,
+                reemplazar,
+                ExcelCom.xlPart,
+                ExcelCom.xlByRows,
+                false,
+                Type.Missing,
+                false,
+                false
+            );
         }
     }
 }
