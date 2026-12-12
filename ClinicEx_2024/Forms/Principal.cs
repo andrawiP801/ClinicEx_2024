@@ -838,7 +838,21 @@ namespace ClinicEx_2024
                 {
                     while (reader.Read())
                     {
-                        consultas.Add((reader.GetInt32("ID_Consulta"), reader.GetInt32("ID_Paciente"), reader.GetString("PresionArterial"), reader.GetDecimal("Temperatura"), reader.GetInt32("FrecuenciaCardiaca"), reader.GetInt32("FrecuenciaRespiratoria"), reader.GetDecimal("Peso"), reader.GetDecimal("Talla"), reader.GetDecimal("IMC"), reader.GetDecimal("CircunferenciaCintura"), reader.GetDecimal("SaturacionOxigeno"), reader.GetDecimal("Glucemia"), reader.GetString("Diagnostico")));
+                        consultas.Add((
+                            LeerInt(reader, "ID_Consulta"),
+                            LeerInt(reader, "ID_Paciente"),
+                            LeerTexto(reader, "PresionArterial"),
+                            LeerDecimal(reader, "Temperatura"),
+                            LeerInt(reader, "FrecuenciaCardiaca"),
+                            LeerInt(reader, "FrecuenciaRespiratoria"),
+                            LeerDecimal(reader, "Peso"),
+                            LeerDecimal(reader, "Talla"),
+                            LeerDecimal(reader, "IMC"),
+                            LeerDecimal(reader, "CircunferenciaCintura"),
+                            LeerDecimal(reader, "SaturacionOxigeno"),
+                            LeerDecimal(reader, "Glucemia"),
+                            LeerTexto(reader, "Diagnostico")
+                        ));
                     }
                 }
                 if (consultas.Count == 0)
@@ -861,8 +875,9 @@ namespace ClinicEx_2024
                     using MySqlDataReader reader2 = mySqlCommand2.ExecuteReader();
                     if (reader2.Read())
                     {
-                        int edad = CalculateAgerd(reader2.GetDateTime("FechaN"));
-                        pacientesDict[consulta.Item2] = (reader2.GetString("Nombre"), reader2.GetString("ApellidoP"), reader2.GetString("ApellidoM"), edad, reader2.GetString("Sexo"));
+                        int ordFechaN = reader2.GetOrdinal("FechaN");
+                        int edad = reader2.IsDBNull(ordFechaN) ? 0 : CalculateAgerd(reader2.GetDateTime(ordFechaN));
+                        pacientesDict[consulta.Item2] = (LeerTexto(reader2, "Nombre"), LeerTexto(reader2, "ApellidoP"), LeerTexto(reader2, "ApellidoM"), edad, LeerTexto(reader2, "Sexo"));
                     }
                 }
                 conexion.cerrarConexion();
@@ -904,11 +919,49 @@ namespace ClinicEx_2024
             catch (Exception ex2)
             {
                 MessageBox.Show("Error al generar el reporte: " + ex2.Message);
+                RegistrarError(ex2);
             }
             finally
             {
+                try { conexion.cerrarConexion(); } catch (Exception) { }
                 reporteEnProceso = false;
             }
+        }
+
+        // Lectura tolerante a NULL (bases restauradas de versiones anteriores pueden traer campos vacíos).
+        private static string LeerTexto(MySqlDataReader r, string col)
+        {
+            int i = r.GetOrdinal(col);
+            return r.IsDBNull(i) ? "" : Convert.ToString(r.GetValue(i)) ?? "";
+        }
+
+        private static decimal LeerDecimal(MySqlDataReader r, string col)
+        {
+            int i = r.GetOrdinal(col);
+            return r.IsDBNull(i) ? 0m : Convert.ToDecimal(r.GetValue(i));
+        }
+
+        private static int LeerInt(MySqlDataReader r, string col)
+        {
+            int i = r.GetOrdinal(col);
+            return r.IsDBNull(i) ? 0 : Convert.ToInt32(r.GetValue(i));
+        }
+
+        private static void RegistrarError(Exception ex)
+        {
+            try
+            {
+                string carpetaLog = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "ClinicEx"
+                );
+                Directory.CreateDirectory(carpetaLog);
+                File.AppendAllText(
+                    Path.Combine(carpetaLog, "errorLog.txt"),
+                    $"{DateTime.Now}\n{ex.Message}\n{ex.StackTrace}\n\n"
+                );
+            }
+            catch (Exception) { }
         }
 
         public static string GenerarReporteDiario(
@@ -944,21 +997,21 @@ namespace ClinicEx_2024
                 foreach (var consulta in consultas)
                 {
                     pacientesDict.TryGetValue(consulta.idPaciente, out var paciente);
-                    sheet.Cells[filaInicio, 1].Value = numeracion++;
-                    sheet.Cells[filaInicio, 2].Value = $"{paciente.nombre} {paciente.apellidoP} {paciente.apellidoM}";
-                    sheet.Cells[filaInicio, 5].Value = paciente.edad.ToString();
-                    sheet.Cells[filaInicio, 6].Value = paciente.sexo;
-                    sheet.Cells[filaInicio, 7].Value = consulta.presion + " mmHg";
-                    sheet.Cells[filaInicio, 8].Value = consulta.temp + " °C";
-                    sheet.Cells[filaInicio, 9].Value = consulta.fc + " ppm";
-                    sheet.Cells[filaInicio, 10].Value = consulta.fr + " rpm";
-                    sheet.Cells[filaInicio, 11].Value = consulta.glucemia + " mg/dl";
-                    sheet.Cells[filaInicio, 12].Value = consulta.peso + " kg";
-                    sheet.Cells[filaInicio, 13].Value = consulta.talla + " cm";
-                    sheet.Cells[filaInicio, 14].Value = consulta.imc;
-                    sheet.Cells[filaInicio, 15].Value = consulta.sat + " O2";
-                    sheet.Cells[filaInicio, 16].Value = consulta.cintura + " cm";
-                    sheet.Cells[filaInicio, 18].Value = consulta.diag;
+                    sheet.Cells[filaInicio, 1].Value2 = numeracion++;
+                    sheet.Cells[filaInicio, 2].Value2 = $"{paciente.nombre} {paciente.apellidoP} {paciente.apellidoM}";
+                    sheet.Cells[filaInicio, 5].Value2 = paciente.edad.ToString();
+                    sheet.Cells[filaInicio, 6].Value2 = paciente.sexo;
+                    sheet.Cells[filaInicio, 7].Value2 = consulta.presion + " mmHg";
+                    sheet.Cells[filaInicio, 8].Value2 = consulta.temp + " °C";
+                    sheet.Cells[filaInicio, 9].Value2 = consulta.fc + " ppm";
+                    sheet.Cells[filaInicio, 10].Value2 = consulta.fr + " rpm";
+                    sheet.Cells[filaInicio, 11].Value2 = consulta.glucemia + " mg/dl";
+                    sheet.Cells[filaInicio, 12].Value2 = consulta.peso + " kg";
+                    sheet.Cells[filaInicio, 13].Value2 = consulta.talla + " cm";
+                    sheet.Cells[filaInicio, 14].Value2 = consulta.imc;
+                    sheet.Cells[filaInicio, 15].Value2 = consulta.sat + " O2";
+                    sheet.Cells[filaInicio, 16].Value2 = consulta.cintura + " cm";
+                    sheet.Cells[filaInicio, 18].Value2 = consulta.diag;
                     ExcelCom.MarcarBordes(sheet.Range[sheet.Cells[filaInicio, 1], sheet.Cells[filaInicio, 23]]);
                     filaInicio++;
                 }
@@ -986,6 +1039,7 @@ namespace ClinicEx_2024
             catch (Exception ex)
             {
                 MessageBox.Show("Error al generar el reporte: " + ex.Message);
+                RegistrarError(ex);
                 return "";
             }
             finally
