@@ -281,8 +281,18 @@ begin
   end
   else
   begin
-    // Actualización: solo se asegura que el servicio esté arriba.
-    Run(ExpandConstant('{sys}\net.exe'), 'start {#SvcName}', '');
+    // Ya hay datos (actualización o reinstalación tras desinstalar). Si el servicio
+    // ya no existe (la desinstalación lo quita), se vuelve a registrar sobre los
+    // mismos datos; usuarios, contraseñas y pacientes no se tocan.
+    if not ServiceExists() then
+    begin
+      WizardForm.StatusLabel.Caption := 'Registrando el servicio de MySQL...';
+      EscribirMyIni();
+      if Run(Mysqld, '--install {#SvcName} --defaults-file="' + MyIni + '"', ExpandConstant('{app}\mysql\bin')) <> 0 then
+        Fail('No se pudo registrar el servicio de MySQL.');
+    end;
+    if Run(ExpandConstant('{sys}\net.exe'), 'start {#SvcName}', '') <> 0 then
+      Log('Aviso: net start devolvió un código distinto de 0 (puede que ya estuviera en ejecución).');
   end;
 end;
 
