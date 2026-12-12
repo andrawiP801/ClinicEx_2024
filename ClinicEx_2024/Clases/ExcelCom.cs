@@ -68,24 +68,23 @@ namespace ClinicEx_2024.Clases
 
             if (marcador == "{Fecha}")
             {
-                if (
-                    double.TryParse(
-                        valor,
-                        NumberStyles.Any,
-                        CultureInfo.InvariantCulture,
-                        out double fechaSerial
-                    )
-                )
-                {
-                    range.Value2 = fechaSerial;
-                    range.NumberFormat = "dd/MM/yyyy";
-                    range.Columns.AutoFit();
-                }
+                // Se escribe como texto ya formateado (dd/MM/yyyy). Con NumberFormat = "dd/MM/yyyy"
+                // Excel en español no reconoce "yyyy" (usa "aaaa") y mostraba "yyyy" literal.
+                range.NumberFormat = "@";
+                range.Value2 = valor;
+                range.Columns.AutoFit();
             }
             else
             {
                 range.Value2 = valor;
             }
+        }
+
+        /// <summary>Escribe el nombre y la cédula del médico en los marcadores {Medico} y {Cedula}.</summary>
+        public static void RellenarMedico(dynamic sheet)
+        {
+            ReemplazarSimple(sheet, "{Medico}", DatosMedico.Nombre);
+            ReemplazarSimple(sheet, "{Cedula}", "Cédula Profesional: " + DatosMedico.Cedula);
         }
 
         /// <summary>
@@ -170,5 +169,12 @@ namespace ClinicEx_2024.Clases
                 catch (Exception) { }
             }
         }
+    }
+
+    /// <summary>Datos del médico que firma la consulta (única fuente: pantalla y reporte).</summary>
+    internal static class DatosMedico
+    {
+        public const string Nombre = "FABIOLA ALEJANDRA MARQUEZ CADENA";
+        public const string Cedula = "4443217";
     }
 }

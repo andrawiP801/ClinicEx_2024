@@ -637,6 +637,7 @@ namespace ClinicEx_2024
                     ReemplazarTextoEnHojaDeExcel(sheet, "{Al}", "Alergias: " + textBoxAlergias);
                     ReemplazarTextoEnHojaDeExcel(sheet, "{eNutricional}", textBoxEstadoN);
 
+                    ExcelCom.RellenarMedico(sheet);
                     ExcelCom.ReemplazarTextoLargo(sheet, "{PadecimientoActual}", textBoxPadecimientoActual);
                     ExcelCom.ReemplazarTextoLargo(sheet, "{AntecedentesImportancia}", textBoxAntecedentesImportancia);
                     ExcelCom.ReemplazarTextoLargo(sheet, "{Hallazgos}", textBoxHallazgos);
