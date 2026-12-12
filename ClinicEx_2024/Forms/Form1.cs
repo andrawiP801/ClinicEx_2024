@@ -176,11 +176,11 @@ namespace ClinicEx_2024
             Label labelDatoNom = CreateLabel("Nombre del Médico", new Point(25, 1460), true);
             Label labelDatoCed = CreateLabel("Cédula Profesional", new Point(600, 1460), true);
             Label labelNombreMedico = CreateLabel(
-                "FABIOLA ALEJANDRA MARQUEZ CADENA",
+                Clases.DatosMedico.Nombre,
                 new Point(25, 1485),
                 true
             );
-            Label labelCedulaPro = CreateLabel("4443217", new Point(600, 1485), true);
+            Label labelCedulaPro = CreateLabel(Clases.DatosMedico.Cedula, new Point(600, 1485), true);
 
             // Creación de TextBoxes
             textBoxNombreP = CreateTextBox(new Point(450, 135), new Size(100, 50), false, Nombre);
@@ -926,7 +926,7 @@ namespace ClinicEx_2024
                     { "{Al}", "Alergias: " + textBoxAlergias.Text },
                     {
                         "{Fecha}",
-                        DateTime.Today.ToOADate().ToString(System.Globalization.CultureInfo.InvariantCulture)
+                        dateTimePickerConsulta.Value.ToString("dd/MM/yyyy")
                     },
                     { "{eNutricional}", textBoxEstadoN.Text },
                 };
@@ -935,6 +935,7 @@ namespace ClinicEx_2024
                     ExcelCom.ReemplazarSimple(sheet, entry.Key, entry.Value);
                 }
 
+                ExcelCom.RellenarMedico(sheet);
                 ExcelCom.ReemplazarTextoLargo(sheet, "{PadecimientoActual}", textBoxPadecimientoActual.Text);
                 ExcelCom.ReemplazarTextoLargo(sheet, "{AntecedentesImportancia}", textBoxAntecedentesImportancia.Text);
                 ExcelCom.ReemplazarTextoLargo(sheet, "{Hallazgos}", textBoxHallazgos.Text);
