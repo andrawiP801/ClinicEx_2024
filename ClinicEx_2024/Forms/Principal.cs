@@ -862,7 +862,7 @@ namespace ClinicEx_2024
                     reporteEnProceso = false;
                     return;
                 }
-                Dictionary<int, (string, string, string, int, string)> pacientesDict = new Dictionary<int, (string, string, string, int, string)>();
+                Dictionary<int, (string, string, string, int, string, string)> pacientesDict = new Dictionary<int, (string, string, string, int, string, string)>();
                 foreach (var consulta in consultas)
                 {
                     if (pacientesDict.ContainsKey(consulta.Item2))
@@ -877,7 +877,7 @@ namespace ClinicEx_2024
                     {
                         int ordFechaN = reader2.GetOrdinal("FechaN");
                         int edad = reader2.IsDBNull(ordFechaN) ? 0 : CalculateAgerd(reader2.GetDateTime(ordFechaN));
-                        pacientesDict[consulta.Item2] = (LeerTexto(reader2, "Nombre"), LeerTexto(reader2, "ApellidoP"), LeerTexto(reader2, "ApellidoM"), edad, LeerTexto(reader2, "Sexo"));
+                        pacientesDict[consulta.Item2] = (LeerTexto(reader2, "Nombre"), LeerTexto(reader2, "ApellidoP"), LeerTexto(reader2, "ApellidoM"), edad, LeerTexto(reader2, "Sexo"), reader2.IsDBNull(ordFechaN) ? "" : reader2.GetDateTime(ordFechaN).ToString("dd/MM/yyyy"));
                     }
                 }
                 conexion.cerrarConexion();
@@ -966,7 +966,7 @@ namespace ClinicEx_2024
 
         public static string GenerarReporteDiario(
             List<(int idConsulta, int idPaciente, string presion, decimal temp, int fc, int fr, decimal peso, decimal talla, decimal imc, decimal cintura, decimal sat, decimal glucemia, string diag)> consultas,
-            Dictionary<int, (string nombre, string apellidoP, string apellidoM, int edad, string sexo)> pacientesDict
+            Dictionary<int, (string nombre, string apellidoP, string apellidoM, int edad, string sexo, string fechaN)> pacientesDict
         )
         {
             dynamic excelApp = null;
@@ -1011,6 +1011,8 @@ namespace ClinicEx_2024
                     sheet.Cells[filaInicio, 14].Value2 = consulta.imc;
                     sheet.Cells[filaInicio, 15].Value2 = consulta.sat + " O2";
                     sheet.Cells[filaInicio, 16].Value2 = consulta.cintura + " cm";
+                    sheet.Cells[filaInicio, 17].NumberFormat = "@";
+                    sheet.Cells[filaInicio, 17].Value2 = paciente.fechaN ?? "";
                     sheet.Cells[filaInicio, 18].Value2 = consulta.diag;
                     ExcelCom.MarcarBordes(sheet.Range[sheet.Cells[filaInicio, 1], sheet.Cells[filaInicio, 23]]);
                     filaInicio++;
